@@ -25,12 +25,56 @@ export default function App() {
   const [unlockError, setUnlockError] = useState(false);
 
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
-  const [categories, setCategories] = useState<Category[]>(() => {
-    const saved = localStorage.getItem('categories');
-    try { return saved ? JSON.parse(saved) : DEFAULT_CATEGORIES; }
-    catch { return DEFAULT_CATEGORIES; }
-  });
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const loadingRef = useRef(false);
+
+  // Загрузка данных с сервера (файл data.json)
+  useEffect(() => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+
+    fetch('/api/data')
+      .then(r => r.json())
+      .then(data => {
+        if (data.bookmarks) setBookmarks(data.bookmarks);
+        if (data.categories && data.categories.length > 0) {
+          setCategories(data.categories);
+        } else {
+          setCategories(DEFAULT_CATEGORIES);
+        }
+      })
+      .catch(() => {
+        // Фолбек на localStorage, если сервер недоступен
+        const savedBm = localStorage.getItem('bookmarks');
+        if (savedBm) try { setBookmarks(JSON.parse(savedBm)); } catch {}
+        const savedCat = localStorage.getItem('categories');
+        if (savedCat) try { setCategories(JSON.parse(savedCat)); } catch {}
+        if (!savedCat) setCategories(DEFAULT_CATEGORIES);
+      })
+      .finally(() => {
+        setLoaded(true);
+      });
+  }, []);
+
+  // Сохранение на сервер (файл data.json) при каждом изменении
+  const saveToFile = useCallback((bms: Bookmark[], cats: Category[]) => {
+    fetch('/api/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookmarks: bms, categories: cats }),
+    }).catch(() => {
+      // Если сервер недоступен — сохраняем в localStorage как запасной вариант
+      localStorage.setItem('bookmarks', JSON.stringify(bms));
+      localStorage.setItem('categories', JSON.stringify(cats));
+    });
+  }, []);
+
+  // Сохраняем при изменениях (только после первой загрузки)
+  useEffect(() => {
+    if (!loaded) return;
+    saveToFile(bookmarks, categories);
+  }, [bookmarks, categories, loaded, saveToFile]);
 
   const [search, setSearch] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
