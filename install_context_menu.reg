@@ -1,0 +1,24 @@
+Windows Registry Editor Version 5.00
+
+; Контекстное меню для .url файлов (интернет-ярлыки)
+[HKEY_CLASSES_ROOT\InternetShortcut\shell\AddToBookmarks]
+@="Добавить в Bookmarks Manager"
+"Icon"="%ProgramFiles%\\Windows\\System32\\url.dll,0"
+
+[HKEY_CLASSES_ROOT\InternetShortcut\shell\AddToBookmarks\command]
+@="powershell -NoProfile -Command \"Start-Process 'http://localhost:5173/?mini=1^&add=1^&url=[System.Uri]::EscapeDataString(''%1'')'\""
+
+; Контекстное меню для всех ссылок (протокол http/https)
+[HKEY_CLASSES_ROOT\http\shell\AddToBookmarks]
+@="Добавить в Bookmarks Manager"
+"Icon"="%ProgramFiles%\\Windows\\System32\\url.dll,0"
+
+[HKEY_CLASSES_ROOT\http\shell\AddToBookmarks\command]
+@="powershell -NoProfile -Command \"Start-Process 'http://localhost:5173/?mini=1^&add=1^&url=[System.Uri]::EscapeDataString(''%1'')'\""
+
+[HKEY_CLASSES_ROOT\https\shell\AddToBookmarks]
+@="Добавить в Bookmarks Manager"
+"Icon"="%ProgramFiles%\\Windows\\System32\\url.dll,0"
+
+[HKEY_CLASSES_ROOT\https\shell\AddToBookmarks\command]
+@="powershell -NoProfile -Command \"Start-Process 'http://localhost:5173/?mini=1^&add=1^&url=[System.Uri]::EscapeDataString(''%1'')'\""
